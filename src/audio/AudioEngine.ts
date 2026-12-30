@@ -1,7 +1,5 @@
 import { MUSIC_TRACKS, type AudioMix, type TrackId } from '../data/catalog';
 
-const SOFT_CHIME_NOTES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
-
 /**
  * Studio-quality AudioEngine:
  * - Plays 3 genuine royalty-free looping ambient MP3 tracks hosted in /public/audio/
@@ -209,80 +207,95 @@ export class AudioEngine {
     }
   }
 
-  /** Tactile soft sanitizer pump foley + delicate single water-drop tone */
-  public playPump(chimeScale = 1.0, comboStep = 0) {
+  /** Tactile pitchless sanitizer ASMR foley — blends seamlessly with any music track or YouTube playlist */
+  public playPump(_chimeScale = 1.0, _comboStep = 0) {
     if (this.mix.foley <= 0.01) return;
     const ctx = this.ensureContext();
     const now = ctx.currentTime;
     const vol = this.mix.foley;
 
+    // 1. Soft cushioned pump spring press
     const thump = ctx.createOscillator();
     const thumpEnv = ctx.createGain();
     thump.type = 'sine';
-    thump.frequency.setValueAtTime(160, now);
-    thump.frequency.exponentialRampToValueAtTime(66, now + 0.09);
+    thump.frequency.setValueAtTime(145, now);
+    thump.frequency.exponentialRampToValueAtTime(54, now + 0.085);
     thumpEnv.gain.setValueAtTime(0.0001, now);
-    thumpEnv.gain.linearRampToValueAtTime(0.12 * vol, now + 0.012);
-    thumpEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+    thumpEnv.gain.linearRampToValueAtTime(0.14 * vol, now + 0.01);
+    thumpEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
     thump.connect(thumpEnv);
     thumpEnv.connect(ctx.destination);
     thump.start(now);
-    thump.stop(now + 0.15);
+    thump.stop(now + 0.14);
 
+    // 2. Silky pressurized gel/mist spray burst (pitchless filtered noise)
     if (this.noiseBuffer) {
       const hiss = ctx.createBufferSource();
       hiss.buffer = this.noiseBuffer;
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.setValueAtTime(1850, now + 0.03);
-      bp.frequency.exponentialRampToValueAtTime(980, now + 0.22);
-      bp.Q.value = 1.4;
+      bp.frequency.setValueAtTime(2200, now + 0.028);
+      bp.frequency.exponentialRampToValueAtTime(860, now + 0.24);
+      bp.Q.value = 1.25;
 
       const hissEnv = ctx.createGain();
-      hissEnv.gain.setValueAtTime(0.0001, now + 0.025);
-      hissEnv.gain.linearRampToValueAtTime(0.24 * vol, now + 0.06);
-      hissEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+      hissEnv.gain.setValueAtTime(0.0001, now + 0.022);
+      hissEnv.gain.linearRampToValueAtTime(0.28 * vol, now + 0.055);
+      hissEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.27);
 
       hiss.connect(bp);
       bp.connect(hissEnv);
       hissEnv.connect(ctx.destination);
       if (this.reverbNode) hissEnv.connect(this.reverbNode);
       hiss.start(now + 0.02);
-      hiss.stop(now + 0.28);
-    }
+      hiss.stop(now + 0.3);
 
-    // Very soft consonant drop tone (no metallic overtones)
-    const noteFreq = SOFT_CHIME_NOTES[comboStep % SOFT_CHIME_NOTES.length] * chimeScale;
-    const drop = ctx.createOscillator();
-    const dropEnv = ctx.createGain();
-    drop.type = 'sine';
-    drop.frequency.setValueAtTime(noteFreq, now + 0.05);
-    dropEnv.gain.setValueAtTime(0.0001, now + 0.05);
-    dropEnv.gain.linearRampToValueAtTime(0.045 * vol, now + 0.075);
-    dropEnv.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
-    drop.connect(dropEnv);
-    dropEnv.connect(ctx.destination);
-    if (this.reverbNode) dropEnv.connect(this.reverbNode);
-    drop.start(now + 0.05);
-    drop.stop(now + 1.2);
+      // 3. Tiny quiet spring recoil breath as the pump rises back up
+      const recoil = ctx.createBufferSource();
+      recoil.buffer = this.noiseBuffer;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'bandpass';
+      hp.frequency.setValueAtTime(950, now + 0.19);
+      hp.frequency.exponentialRampToValueAtTime(1400, now + 0.34);
+      hp.Q.value = 2.0;
+
+      const recoilEnv = ctx.createGain();
+      recoilEnv.gain.setValueAtTime(0.0001, now + 0.19);
+      recoilEnv.gain.linearRampToValueAtTime(0.06 * vol, now + 0.23);
+      recoilEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+
+      recoil.connect(hp);
+      hp.connect(recoilEnv);
+      recoilEnv.connect(ctx.destination);
+      recoil.start(now + 0.18);
+      recoil.stop(now + 0.38);
+    }
   }
 
+  /** Subtle pitchless ceramic tap (no harmonic clash with background music) */
   public playSelect() {
     if (this.mix.foley <= 0.01) return;
     const ctx = this.ensureContext();
     const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
+    if (!this.noiseBuffer) return;
+
+    const tick = ctx.createBufferSource();
+    tick.buffer = this.noiseBuffer;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1350;
+    bp.Q.value = 3.2;
+
     const env = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(480, now);
-    osc.frequency.exponentialRampToValueAtTime(320, now + 0.07);
     env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(0.05 * this.mix.foley, now + 0.008);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
-    osc.connect(env);
+    env.gain.linearRampToValueAtTime(0.14 * this.mix.foley, now + 0.005);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+
+    tick.connect(bp);
+    bp.connect(env);
     env.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.12);
+    tick.start(now);
+    tick.stop(now + 0.06);
   }
 
   public playUnlock() {
