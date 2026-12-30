@@ -92,9 +92,17 @@ export function Drawer({
   const parsedActiveYt = parseYouTubeInput(data.youtubeUrl);
 
   const sliderMeta: { key: keyof AudioMix; label: string; desc: string }[] = [
-    { key: 'pad', label: 'Music Volume', desc: 'Studio ambient track loop' },
-    { key: 'rain', label: 'Soft Rain', desc: 'Optional filtered gentle rainfall' },
-    { key: 'foley', label: 'Pump Foley', desc: 'Tactile gel mist & drop sound' },
+    { key: 'pad', label: 'Warm Pad / Drone', desc: 'Breathing ambient chord bed' },
+    { key: 'rain', label: 'Soft Rain', desc: 'Filtered gentle indoor rainfall' },
+    {
+      key: 'chimes',
+      label: data.activeTrackId === 'midnight-piano' ? 'Felt Piano' : 'Singing Bowls',
+      desc:
+        data.activeTrackId === 'midnight-piano'
+          ? 'Soft pentatonic piano notes'
+          : 'Echoing harmonic chimes & bowls',
+    },
+    { key: 'foley', label: 'Pump Foley', desc: 'Tactile gel mist & drop notes' },
   ];
 
   const handleLoadUrl = (e: React.FormEvent) => {
@@ -416,7 +424,7 @@ export function Drawer({
                         {audioPlaying ? 'Soothing audio playing' : 'Soothing audio paused'}
                       </div>
                       <div style={{ fontSize: 11.5, color: 'var(--ink-faint)' }}>
-                        3 studio-recorded calming loops.
+                        3 built-in procedural stress-relief tracks.
                       </div>
                     </div>
                     <button
@@ -482,19 +490,6 @@ export function Drawer({
                       );
                     })}
                   </div>
-
-                  <p className="keyboard-hint" style={{ marginTop: 4, textAlign: 'center' }}>
-                    Music by{' '}
-                    <a
-                      href="https://incompetech.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ color: 'inherit', textDecoration: 'underline' }}
-                    >
-                      Kevin MacLeod
-                    </a>{' '}
-                    · CC BY 4.0
-                  </p>
                 </>
               ) : !data.youtubeUnlocked ? (
                 <div className="yt-lock-card">

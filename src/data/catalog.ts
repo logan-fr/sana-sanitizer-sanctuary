@@ -518,8 +518,6 @@ export interface MusicTrackSpec {
   name: string;
   subtitle: string;
   moodTag: string;
-  src: string;
-  credit: string;
   defaultMix: AudioMix;
 }
 
@@ -527,32 +525,26 @@ export const MUSIC_TRACKS: MusicTrackSpec[] = [
   {
     id: 'warm-sanctuary',
     index: '01',
-    name: 'Floating Cities',
-    subtitle: 'Dreamy atmospheric synth pads · 3:04 loop',
-    moodTag: 'Ambient Spa',
-    src: '/audio/warm-sanctuary.mp3',
-    credit: 'Kevin MacLeod',
-    defaultMix: { pad: 0.68, rain: 0.22, chimes: 0.0, foley: 0.65 },
+    name: 'Warm Sanctuary',
+    subtitle: 'Breathing Cmaj9 pad, indoor rain & crystal bowls',
+    moodTag: 'Calm Spa',
+    defaultMix: { pad: 0.65, rain: 0.32, chimes: 0.48, foley: 0.72 },
   },
   {
     id: 'tibetan-stillness',
     index: '02',
-    name: 'Clean Soul',
-    subtitle: 'Warm mellow electric piano & soft bass · 5:07 loop',
-    moodTag: 'Warm Lounge',
-    src: '/audio/clean-soul.mp3',
-    credit: 'Kevin MacLeod',
-    defaultMix: { pad: 0.66, rain: 0.14, chimes: 0.0, foley: 0.62 },
+    name: 'Tibetan Stillness',
+    subtitle: 'Deep temple drone with binaural singing bowls',
+    moodTag: 'Meditative',
+    defaultMix: { pad: 0.72, rain: 0.14, chimes: 0.78, foley: 0.65 },
   },
   {
     id: 'midnight-piano',
     index: '03',
-    name: 'Meditation Impromptu',
-    subtitle: 'Flowing serene solo piano for deep calm · 3:33 loop',
-    moodTag: 'Solo Piano',
-    src: '/audio/midnight-piano.mp3',
-    credit: 'Kevin MacLeod',
-    defaultMix: { pad: 0.72, rain: 0.28, chimes: 0.0, foley: 0.65 },
+    name: 'Midnight Piano',
+    subtitle: 'Soft felt-piano pentatonic notes over gentle rain',
+    moodTag: 'Cozy Rest',
+    defaultMix: { pad: 0.42, rain: 0.62, chimes: 0.8, foley: 0.68 },
   },
 ];
 
