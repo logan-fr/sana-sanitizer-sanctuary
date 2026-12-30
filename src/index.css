@@ -506,12 +506,18 @@ button:focus-visible {
   left: 50%;
   transform: translateX(-50%);
   pointer-events: auto;
-  opacity: 0.45;
-  transition: opacity 0.3s ease;
+  opacity: 0.58;
+  transition: opacity 0.25s ease, background 0.25s ease;
 }
 
-.zen-exit-btn:hover {
+.zen-exit-btn.interactive:hover {
   opacity: 1;
+  transform: translateX(-50%);
+}
+
+.zen-exit-btn.interactive:active {
+  opacity: 1;
+  transform: translateX(-50%) scale(0.98);
 }
 
 /* Side Drawer (Boutique / Ambience / Sound) */
