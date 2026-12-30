@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { AudioEngine } from './audio/AudioEngine';
 import { Drawer, type DrawerTab } from './components/Drawer';
+import { WelcomeModal } from './components/WelcomeModal';
 import type { AudioMix, EnvironmentId, TrackId } from './data/catalog';
 import { SanitizerScene } from './scene/SanitizerScene';
 import { type AudioSource, useSanctuaryState } from './state/useSanctuaryState';
@@ -59,6 +60,23 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerTab, setDrawerTab] = useState<DrawerTab>('boutique');
   const [zenHidden, setZenHidden] = useState(false);
+  const [welcomeOpen, setWelcomeOpen] = useState(() => {
+    try {
+      return window.localStorage.getItem('sana_welcome_seen_v1') !== '1';
+    } catch {
+      return true;
+    }
+  });
+
+  const handleDismissWelcome = useCallback(() => {
+    setWelcomeOpen(false);
+    try {
+      window.localStorage.setItem('sana_welcome_seen_v1', '1');
+    } catch {
+      // ignore storage errors
+    }
+    audioRef.current?.playSelect();
+  }, []);
   const [breathActive, setBreathActive] = useState(false);
   const [breathPhase, setBreathPhase] = useState<'Inhale' | 'Hold' | 'Exhale'>('Inhale');
   const [breathCycles, setBreathCycles] = useState(0);
@@ -308,7 +326,7 @@ export default function App() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.code === 'Space') {
+      if (e.code === 'Space' && !welcomeOpen) {
         e.preventDefault();
         handlePumpRef.current();
       } else if (e.key === 'm' || e.key === 'M') {
@@ -325,11 +343,12 @@ export default function App() {
       } else if (e.key === 'Escape') {
         setDrawerOpen(false);
         setZenHidden(false);
+        if (welcomeOpen) handleDismissWelcome();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleToggleAudio]);
+  }, [handleToggleAudio, welcomeOpen, handleDismissWelcome]);
 
   // SVG circular progress ring math
   const ringR = 10.5;
@@ -532,6 +551,9 @@ export default function App() {
         onMixChange={handleMixChange}
         onReset={resetProgress}
       />
+
+      {/* Welcome Intro Modal */}
+      <WelcomeModal open={welcomeOpen} onDismiss={handleDismissWelcome} />
     </div>
   );
 }
